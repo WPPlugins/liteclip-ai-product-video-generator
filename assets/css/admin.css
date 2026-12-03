@@ -1,0 +1,1728 @@
+/*
+ * LiteClip AI Product Video Generator — admin design system.
+ *
+ * Every rule is scoped to .aipvg-wrap so nothing leaks into WordPress core screens
+ * or into other plugins. The design language is "studio", built from three ideas:
+ *
+ *   1. A lit stage   — layered radial glows behind a deep indigo header.
+ *   2. Film language — sprocket perforations, 16:9 frames, a rule-of-thirds grid.
+ *   3. Quiet paper   — hairline-bordered cards resting on a soft neutral ground.
+ *
+ * There are no webfonts and no external assets: every texture here is drawn with
+ * CSS gradients, which keeps the plugin free of third-party requests.
+ */
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+.aipvg-wrap {
+	/* Brand */
+	--aipvg-primary: #6c3fe8;
+	--aipvg-primary-2: #3fa8e8;
+	--aipvg-primary-3: #a855f7;
+	--aipvg-deep: #241059;
+	--aipvg-accent: #ffcb6b;
+
+	/* Green means ready or go, yellow means attention or Pro. */
+	--aipvg-green: #07714b;
+	--aipvg-green-2: #12a56b;
+	--aipvg-green-soft: #e3f7ec;
+	--aipvg-yellow: #ffd23f;
+	--aipvg-yellow-soft: #fff8d9;
+	--aipvg-yellow-ink: #6d5200;
+
+	/* Surfaces */
+	--aipvg-bg: #f5f6fb;
+	--aipvg-card: #ffffff;
+	--aipvg-inset: #f7f8fd;
+	--aipvg-stage: #0d1024;
+
+	/* Ink */
+	--aipvg-text: #14172b;
+	--aipvg-muted: #5c6379;
+	--aipvg-faint: #8b91a6;
+
+	/* Lines */
+	--aipvg-border: #e5e7f2;
+	--aipvg-border-strong: #d3d8ea;
+
+	/* Status */
+	--aipvg-success: #0f9d68;
+	--aipvg-warn: #d97706;
+	--aipvg-error: #dc2626;
+
+	/* Elevation. Tinted with the brand hue rather than pure black so shadows
+	   sit in the same colour family as the rest of the UI. */
+	--aipvg-e1: 0 1px 2px rgba(20, 25, 60, .05);
+	--aipvg-e2: 0 1px 2px rgba(20, 25, 60, .04), 0 6px 16px -4px rgba(20, 25, 60, .09);
+	--aipvg-e3: 0 2px 4px rgba(20, 25, 60, .05), 0 18px 34px -10px rgba(20, 25, 60, .16);
+	--aipvg-glow: 0 6px 18px -6px rgba(7, 113, 75, .55);
+
+	/* Geometry. --aipvg-control is the single height shared by inputs, selects,
+	   buttons and the eye toggle, which is what finally lines an input group up. */
+	--aipvg-r-sm: 8px;
+	--aipvg-r: 14px;
+	--aipvg-r-lg: 20px;
+	--aipvg-control: 40px;
+
+	--aipvg-ease: cubic-bezier(.2, .7, .3, 1);
+
+	position: relative;
+	background: var(--aipvg-bg);
+	margin: 0 0 0 -22px;
+	padding: 24px 28px 72px;
+	color: var(--aipvg-text);
+	min-height: calc(100vh - 32px);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+	font-size: 13px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
+}
+
+.aipvg-wrap *,
+.aipvg-wrap *::before,
+.aipvg-wrap *::after {
+	box-sizing: border-box;
+}
+
+/* A wide, very soft aurora anchored to the top of the page. It gives the flat
+   admin canvas some depth without adding an image request. */
+.aipvg-wrap::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto;
+	height: 380px;
+	pointer-events: none;
+	background:
+		radial-gradient(720px 300px at 12% 0%, rgba(108, 63, 232, .11), transparent 70%),
+		radial-gradient(560px 260px at 88% 4%, rgba(63, 168, 232, .10), transparent 70%);
+}
+
+.aipvg-wrap > * {
+	position: relative;
+	z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aipvg-wrap *,
+	.aipvg-wrap *::before,
+	.aipvg-wrap *::after {
+		transition-duration: .01ms !important;
+		animation-duration: .01ms !important;
+	}
+}
+
+/* Shared focus treatment. :focus-visible keeps the ring off mouse clicks while
+   leaving it fully intact for keyboard users. */
+.aipvg-wrap a:focus-visible,
+.aipvg-wrap button:focus-visible,
+.aipvg-wrap input:focus-visible,
+.aipvg-wrap select:focus-visible,
+.aipvg-wrap textarea:focus-visible {
+	outline: 2px solid var(--aipvg-primary);
+	outline-offset: 2px;
+	border-radius: var(--aipvg-r-sm);
+}
+
+/* ==========================================================================
+   2. Page header — the lit stage
+   ========================================================================== */
+
+.aipvg-page-header {
+	position: relative;
+	display: grid;
+	grid-template-columns: 60px 1fr auto;
+	gap: 18px;
+	align-items: center;
+	overflow: hidden;
+	padding: 26px 28px 30px;
+	margin-bottom: 24px;
+	border-radius: var(--aipvg-r-lg);
+	color: #fff;
+	background: linear-gradient(118deg, var(--aipvg-deep) 0%, var(--aipvg-primary) 54%, var(--aipvg-primary-2) 118%);
+	box-shadow: var(--aipvg-e3);
+}
+
+/* Three overlapping lens flares. Cheap, and it reads as light rather than as a
+   second flat colour. */
+.aipvg-page-header::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(620px 210px at 10% -35%, rgba(255, 255, 255, .30), transparent 70%),
+		radial-gradient(430px 260px at 92% 135%, rgba(63, 168, 232, .55), transparent 72%),
+		radial-gradient(320px 300px at 62% -70%, rgba(168, 85, 247, .45), transparent 70%);
+}
+
+/* A strip of 35mm sprocket holes along the bottom edge, faded out at both ends. */
+.aipvg-page-header::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 9px;
+	pointer-events: none;
+	opacity: .5;
+	background: repeating-linear-gradient(90deg, var(--aipvg-yellow) 0 9px, transparent 9px 22px);
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.aipvg-page-header > * {
+	position: relative;
+	z-index: 1;
+}
+
+.aipvg-page-header__icon {
+	width: 60px;
+	height: 60px;
+	border-radius: 17px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(145deg, #ffe27a, var(--aipvg-yellow));
+	border: 1px solid rgba(255, 255, 255, .45);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 18px -8px rgba(0, 0, 0, .55);
+}
+
+.aipvg-page-header__icon .dashicons {
+	font-size: 30px;
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	color: #4b3a00;
+}
+
+.aipvg-page-header__title {
+	color: #fff;
+	font-size: 25px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+	margin: 0 0 3px;
+	line-height: 1.15;
+	padding: 0;
+}
+
+.aipvg-page-header__subtitle {
+	color: rgba(255, 255, 255, .82);
+	margin: 0;
+	font-size: 13.5px;
+	max-width: 68ch;
+}
+
+.aipvg-page-header--upgrade {
+	background: linear-gradient(118deg, #0b1020 0%, #2e1065 52%, var(--aipvg-primary) 112%);
+}
+
+.aipvg-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: rgba(255, 255, 255, .18);
+	border: 1px solid rgba(255, 255, 255, .28);
+	padding: 7px 15px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: .03em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.aipvg-pill--free {
+	background: var(--aipvg-green-soft);
+	border-color: rgba(0, 0, 0, .08);
+	color: var(--aipvg-green);
+}
+
+/* ==========================================================================
+   3. Cards
+   ========================================================================== */
+
+.aipvg-card {
+	position: relative;
+	background: var(--aipvg-card);
+	border: 1px solid var(--aipvg-border);
+	border-radius: var(--aipvg-r);
+	box-shadow: var(--aipvg-e2);
+	padding: 22px 24px;
+}
+
+.aipvg-card__title {
+	margin: 0 0 16px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: -.01em;
+	color: var(--aipvg-text);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.aipvg-card--inset {
+	background: var(--aipvg-inset);
+	box-shadow: none;
+	padding: 16px 18px;
+}
+
+/* ==========================================================================
+   4. Stats
+   ========================================================================== */
+
+.aipvg-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+
+.aipvg-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	overflow: hidden;
+	padding-left: 26px;
+	transition: transform .18s var(--aipvg-ease), box-shadow .18s var(--aipvg-ease);
+}
+
+/* The accent rail. Vertical, so a row of stat cards reads as a set of levels. */
+.aipvg-stat::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 14px;
+	bottom: 14px;
+	width: 4px;
+	border-radius: 0 4px 4px 0;
+	background: linear-gradient(180deg, var(--aipvg-primary), var(--aipvg-primary-2));
+}
+
+.aipvg-stat:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--aipvg-e3);
+}
+
+.aipvg-stat__label {
+	color: var(--aipvg-muted);
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+}
+
+.aipvg-stat__value {
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -.03em;
+	font-variant-numeric: tabular-nums;
+}
+
+.aipvg-stat__hint {
+	color: var(--aipvg-faint);
+	font-size: 12px;
+}
+
+.aipvg-stat .aipvg-badge {
+	align-self: flex-start;
+}
+
+/* ==========================================================================
+   5. Badges
+   ========================================================================== */
+
+.aipvg-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .02em;
+	background: #eef2ff;
+	color: #3730a3;
+	border: 1px solid rgba(55, 48, 163, .12);
+	text-transform: capitalize;
+}
+
+/* A 6px status dot, coloured by currentColor, so every badge is legible without
+   relying on the fill alone. */
+.aipvg-badge::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+	flex: none;
+}
+
+.aipvg-badge--success { background: #e7f7f0; color: #07694a; border-color: rgba(7, 105, 74, .14); }
+.aipvg-badge--warn    { background: #fff4c2; color: #6d5200; border-color: rgba(109, 82, 0, .18); }
+.aipvg-badge--error   { background: #fdeceb; color: #a01b1b; border-color: rgba(160, 27, 27, .14); }
+
+/* ==========================================================================
+   6. Layout helpers
+   ========================================================================== */
+
+.aipvg-grid-2 {
+	display: grid;
+	grid-template-columns: 1.6fr 1fr;
+	gap: 18px;
+	align-items: start;
+}
+
+@media (max-width: 1100px) {
+	.aipvg-grid-2 { grid-template-columns: 1fr; }
+}
+
+.aipvg-actions {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+.aipvg-actions a.aipvg-button {
+	width: 100%;
+	justify-content: flex-start;
+}
+
+.aipvg-actions-row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-top: 18px;
+	flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   7. Buttons
+   ========================================================================== */
+
+.aipvg-wrap .aipvg-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: var(--aipvg-control);
+	padding: 0 18px;
+	border-radius: 10px;
+	border: 1px solid var(--aipvg-border-strong);
+	background: #fff;
+	color: var(--aipvg-text);
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	text-shadow: none;
+	box-shadow: var(--aipvg-e1);
+	transition: transform .15s var(--aipvg-ease), box-shadow .15s var(--aipvg-ease), background-color .15s var(--aipvg-ease);
+}
+
+.aipvg-wrap .aipvg-button:hover {
+	transform: translateY(-1px);
+	box-shadow: var(--aipvg-e2);
+	color: var(--aipvg-text);
+	background: #fff;
+}
+
+.aipvg-wrap .aipvg-button:active {
+	transform: translateY(0);
+	box-shadow: var(--aipvg-e1);
+}
+
+.aipvg-wrap .aipvg-button:disabled,
+.aipvg-wrap .aipvg-button[disabled] {
+	opacity: .5;
+	cursor: not-allowed;
+	transform: none;
+	box-shadow: none;
+}
+
+/* Primary: gradient body, a hairline of light along the top edge, and a shadow
+   tinted with the brand violet so it glows rather than smudges. */
+.aipvg-wrap .aipvg-button--primary {
+	background: linear-gradient(135deg, var(--aipvg-green), #0a8555);
+	color: #fff;
+	border: none;
+	box-shadow: var(--aipvg-glow), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.aipvg-wrap .aipvg-button--primary:hover {
+	background: linear-gradient(135deg, #055c3d, var(--aipvg-green));
+	color: #fff;
+	box-shadow: 0 10px 24px -8px rgba(7, 113, 75, .65), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.aipvg-wrap .aipvg-button--secondary {
+	background: var(--aipvg-inset);
+}
+
+.aipvg-wrap .aipvg-button--small {
+	height: 32px;
+	padding: 0 12px;
+	font-size: 12px;
+	border-radius: 8px;
+}
+
+.aipvg-wrap .aipvg-button--xl {
+	height: 50px;
+	padding: 0 28px;
+	font-size: 15px;
+	border-radius: 12px;
+}
+
+.aipvg-wrap .aipvg-button--danger {
+	background: #fdeceb;
+	color: #a01b1b;
+	border-color: #f6cfcd;
+}
+
+.aipvg-wrap .aipvg-button--danger:hover {
+	background: #fbdedc;
+	color: #a01b1b;
+}
+
+.aipvg-button .dashicons {
+	font-size: 17px;
+	width: 17px;
+	height: 17px;
+	line-height: 17px;
+}
+
+/* WordPress injects its own .button classes through submit_button(); neutralise
+   the parts of core's styling that would otherwise fight ours. */
+.aipvg-wrap p.submit {
+	margin: 0;
+	padding: 0;
+}
+
+.aipvg-wrap .button.aipvg-button {
+	text-shadow: none;
+	min-height: var(--aipvg-control);
+}
+
+/* ==========================================================================
+   8. Forms
+   ========================================================================== */
+
+.aipvg-field {
+	margin-bottom: 20px;
+	position: relative;
+}
+
+.aipvg-field:last-child {
+	margin-bottom: 0;
+}
+
+.aipvg-field > label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 7px;
+	font-size: 12.5px;
+	color: var(--aipvg-text);
+}
+
+/* Checkbox rows read as a single clickable line rather than a stacked label. */
+.aipvg-field > label:has(input[type="checkbox"]) {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin-bottom: 0;
+	font-weight: 500;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.aipvg-wrap input[type="checkbox"] {
+	margin: 0;
+	border-radius: 5px;
+	border-color: var(--aipvg-border-strong);
+}
+
+.aipvg-wrap input[type="checkbox"]:checked {
+	background: var(--aipvg-primary);
+	border-color: var(--aipvg-primary);
+}
+
+.aipvg-wrap .aipvg-input {
+	width: 100%;
+	height: var(--aipvg-control);
+	padding: 0 13px;
+	border-radius: 10px;
+	border: 1px solid var(--aipvg-border-strong);
+	background: #fff;
+	color: var(--aipvg-text);
+	font-family: inherit;
+	font-size: 13.5px;
+	line-height: normal;
+	box-shadow: inset 0 1px 2px rgba(20, 25, 60, .04);
+	transition: border-color .15s var(--aipvg-ease), box-shadow .15s var(--aipvg-ease);
+}
+
+.aipvg-wrap textarea.aipvg-input {
+	height: auto;
+	padding: 11px 13px;
+	line-height: 1.6;
+	resize: vertical;
+}
+
+.aipvg-wrap select.aipvg-input {
+	padding-right: 34px;
+}
+
+/* A white swatch on a white card reads as an empty text field, so the chip gets
+   a tinted ground and a width that says "colour", not "text input". */
+.aipvg-wrap input[type="color"].aipvg-input {
+	max-width: 96px;
+	padding: 4px;
+	cursor: pointer;
+	background: var(--aipvg-inset);
+}
+
+.aipvg-wrap .aipvg-input:focus {
+	border-color: var(--aipvg-primary);
+	box-shadow: 0 0 0 3px rgba(108, 63, 232, .14);
+	outline: none;
+}
+
+.aipvg-wrap .aipvg-input::placeholder {
+	color: var(--aipvg-faint);
+}
+
+.aipvg-input-group {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.aipvg-input-group .aipvg-input {
+	flex: 1 1 220px;
+	min-width: 0;
+}
+
+.aipvg-toggle-visibility {
+	flex: none;
+	width: var(--aipvg-control);
+	height: var(--aipvg-control);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border: 1px solid var(--aipvg-border-strong);
+	border-radius: 10px;
+	cursor: pointer;
+	color: var(--aipvg-primary);
+	box-shadow: var(--aipvg-e1);
+	transition: background-color .15s var(--aipvg-ease), color .15s var(--aipvg-ease);
+}
+
+.aipvg-toggle-visibility:hover {
+	background: rgba(108, 63, 232, .08);
+}
+
+.aipvg-toggle-visibility .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 18px;
+}
+
+.aipvg-field-row {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+}
+
+@media (max-width: 782px) {
+	.aipvg-field-row { grid-template-columns: 1fr; }
+}
+
+.aipvg-hint {
+	color: var(--aipvg-muted);
+	font-size: 12px;
+	margin: 8px 0 0;
+	line-height: 1.55;
+}
+
+.aipvg-signup-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--aipvg-primary);
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.aipvg-signup-link:hover {
+	color: var(--aipvg-primary-2);
+	text-decoration: underline;
+}
+
+.aipvg-status {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--aipvg-muted);
+}
+
+.aipvg-status.is-success { color: var(--aipvg-success); }
+.aipvg-status.is-error   { color: var(--aipvg-error); }
+
+/* ==========================================================================
+   9. Tabs — a segmented control on an inset track
+   ========================================================================== */
+
+.aipvg-tabs {
+	display: inline-flex;
+	gap: 3px;
+	background: #eceef7;
+	padding: 4px;
+	border-radius: 12px;
+	border: 1px solid var(--aipvg-border);
+	margin-bottom: 18px;
+	box-shadow: inset 0 1px 2px rgba(20, 25, 60, .05);
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.aipvg-tab {
+	padding: 8px 17px;
+	border-radius: 9px;
+	text-decoration: none;
+	color: var(--aipvg-muted);
+	font-size: 12.5px;
+	font-weight: 600;
+	white-space: nowrap;
+	transition: background-color .15s var(--aipvg-ease), color .15s var(--aipvg-ease);
+}
+
+.aipvg-tab:hover {
+	color: var(--aipvg-text);
+	background: rgba(255, 255, 255, .7);
+}
+
+.aipvg-tab.is-active {
+	background: linear-gradient(135deg, var(--aipvg-green), #0a8555);
+	color: #fff;
+	box-shadow: var(--aipvg-glow);
+}
+
+.aipvg-tab.is-active:hover {
+	color: #fff;
+}
+
+/* ==========================================================================
+   10. Typeahead
+   ========================================================================== */
+
+.aipvg-typeahead {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	background: #fff;
+	border: 1px solid var(--aipvg-border);
+	border-radius: 12px;
+	max-height: 260px;
+	overflow: auto;
+	box-shadow: var(--aipvg-e3);
+	z-index: 20;
+	margin: 6px 0 0;
+	padding: 5px;
+	list-style: none;
+	display: none;
+}
+
+.aipvg-typeahead.is-open {
+	display: block;
+}
+
+/* Every direct child of .aipvg-wrap carries z-index:1, which makes each card its
+   own stacking context — so a suggestion list long enough to overflow its card
+   would be painted underneath the card that follows it. Lift the containers that
+   can hold a typeahead above their later siblings. */
+.aipvg-wrap > .aipvg-form {
+	z-index: 5;
+}
+
+.aipvg-typeahead li {
+	padding: 9px 12px;
+	cursor: pointer;
+	font-size: 13px;
+	border-radius: 8px;
+	margin: 0;
+}
+
+.aipvg-typeahead li:hover,
+.aipvg-typeahead li.is-active {
+	background: rgba(108, 63, 232, .09);
+	color: var(--aipvg-primary);
+}
+
+/* ==========================================================================
+   11. Video library
+   ========================================================================== */
+
+.aipvg-library-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+	gap: 18px;
+}
+
+.aipvg-library-item {
+	padding: 0;
+	overflow: hidden;
+	transition: transform .18s var(--aipvg-ease), box-shadow .18s var(--aipvg-ease);
+}
+
+.aipvg-library-item:hover {
+	transform: translateY(-3px);
+	box-shadow: var(--aipvg-e3);
+}
+
+.aipvg-library-item__thumb {
+	position: relative;
+	background: var(--aipvg-stage);
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+
+/* Rule-of-thirds guides over the empty stage: it fills the black rectangle with
+   something intentional instead of a lone grey icon. */
+.aipvg-library-item__placeholder {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background:
+		linear-gradient(90deg, transparent 33.2%, rgba(255, 255, 255, .06) 33.2% 33.5%, transparent 33.5%, transparent 66.4%, rgba(255, 255, 255, .06) 66.4% 66.7%, transparent 66.7%),
+		linear-gradient(0deg, transparent 33.2%, rgba(255, 255, 255, .06) 33.2% 33.5%, transparent 33.5%, transparent 66.4%, rgba(255, 255, 255, .06) 66.4% 66.7%, transparent 66.7%),
+		radial-gradient(120% 90% at 50% 40%, rgba(108, 63, 232, .30), transparent 70%);
+}
+
+.aipvg-library-item__placeholder .dashicons {
+	font-size: 40px;
+	width: 40px;
+	height: 40px;
+	line-height: 40px;
+	color: rgba(255, 255, 255, .45);
+}
+
+.aipvg-library-item__thumb video {
+	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: cover;
+}
+
+/* Status and duration float over the media, which frees the body below to be a
+   clean title-plus-actions block. */
+.aipvg-library-item__thumb .aipvg-badge {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	z-index: 2;
+	backdrop-filter: saturate(180%) blur(8px);
+	-webkit-backdrop-filter: saturate(180%) blur(8px);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+.aipvg-library-item__duration {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 2;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+	background: rgba(13, 16, 36, .72);
+	border: 1px solid rgba(255, 255, 255, .18);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+.aipvg-library-item__body {
+	padding: 16px 18px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.aipvg-library-item__title {
+	font-weight: 700;
+	font-size: 14px;
+	line-height: 1.35;
+	letter-spacing: -.01em;
+}
+
+.aipvg-library-item__meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.aipvg-meta {
+	color: var(--aipvg-muted);
+	font-size: 12px;
+}
+
+.aipvg-error-text {
+	color: var(--aipvg-error);
+	font-size: 12px;
+	margin: 0;
+	padding: 8px 10px;
+	background: #fdeceb;
+	border-radius: 8px;
+	border: 1px solid #f6cfcd;
+	word-break: break-word;
+}
+
+.aipvg-library-item__actions {
+	display: flex;
+	gap: 8px;
+	margin-top: 2px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+/* ==========================================================================
+   12. Locked / upsell states
+   ========================================================================== */
+
+/* ==========================================================================
+   13. Watermark position grid — a camera viewfinder
+   ========================================================================== */
+
+/* ==========================================================================
+   14. Empty states, charts
+   ========================================================================== */
+
+.aipvg-empty {
+	text-align: center;
+	padding: 56px 24px;
+	border: 1px dashed var(--aipvg-border-strong);
+	background: linear-gradient(180deg, var(--aipvg-inset), #fff);
+}
+
+.aipvg-empty p {
+	color: var(--aipvg-muted);
+	font-size: 13.5px;
+	margin: 0 0 18px;
+}
+
+.aipvg-wrap canvas {
+	max-width: 100%;
+}
+
+/* Chart.js runs with responsive:true + maintainAspectRatio:false, which sizes the
+   canvas to its parent. With no definite height on that parent it settles at ~750px
+   and swamps the dashboard, so the canvas gets an explicitly sized box to fill. */
+.aipvg-chart-wrap {
+	position: relative;
+	height: 260px;
+}
+
+.aipvg-chart-wrap canvas {
+	position: absolute;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+/* ==========================================================================
+   15. Product metabox
+   ========================================================================== */
+
+.aipvg-metabox video {
+	background: var(--aipvg-stage);
+	border-radius: 8px;
+}
+
+.aipvg-metabox .button {
+	margin-top: 4px;
+}
+
+/* ==========================================================================
+   16. Dashboard, library, settings components
+
+   Colour has one job each: green means ready or go, yellow means it needs your
+   attention or it is Pro, red means something failed.
+   ========================================================================== */
+
+.aipvg-grid-2 + .aipvg-stat-grid,
+.aipvg-stat-grid + .aipvg-grid-2 {
+	margin-top: 18px;
+}
+
+.aipvg-stat--good::before { background: linear-gradient(180deg, var(--aipvg-green), var(--aipvg-green-2)); }
+.aipvg-stat--warn::before { background: linear-gradient(180deg, var(--aipvg-yellow), #f2a900); }
+.aipvg-stat--bad::before  { background: linear-gradient(180deg, var(--aipvg-error), #f87171); }
+
+/* Coverage */
+.aipvg-coverage__figure {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.aipvg-coverage__percent {
+	font-size: 40px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -.03em;
+	color: var(--aipvg-green);
+	font-variant-numeric: tabular-nums;
+}
+
+.aipvg-coverage__text {
+	color: var(--aipvg-muted);
+}
+
+.aipvg-meter {
+	height: 10px;
+	border-radius: 999px;
+	background: var(--aipvg-yellow-soft);
+	overflow: hidden;
+	box-shadow: inset 0 0 0 1px rgba(109, 82, 0, .12);
+}
+
+.aipvg-meter__fill {
+	display: block;
+	height: 100%;
+	min-width: 0;
+	border-radius: inherit;
+	background: linear-gradient(90deg, var(--aipvg-green), var(--aipvg-green-2));
+	transition: width .4s var(--aipvg-ease);
+}
+
+.aipvg-subtitle {
+	margin: 18px 0 8px;
+	padding: 0;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+	color: var(--aipvg-muted);
+}
+
+/* Simple rows: a title and one thing on the right */
+.aipvg-rows,
+.aipvg-steps {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.aipvg-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding: 8px 0;
+	border-top: 1px solid var(--aipvg-border);
+}
+
+.aipvg-row:first-child {
+	border-top: 0;
+}
+
+.aipvg-row__title {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: 500;
+}
+
+.aipvg-rows__more {
+	margin: 12px 0 0;
+}
+
+/* Getting started */
+.aipvg-setup {
+	border-color: rgba(214, 170, 0, .45);
+	background: linear-gradient(180deg, var(--aipvg-yellow-soft), var(--aipvg-card) 110px);
+}
+
+.aipvg-setup .aipvg-card__title {
+	justify-content: space-between;
+}
+
+.aipvg-setup__count {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--aipvg-yellow-ink);
+}
+
+.aipvg-step {
+	display: grid;
+	grid-template-columns: 22px 1fr auto;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	margin: 0;
+	padding: 5px 0;
+}
+
+.aipvg-step__mark {
+	position: relative;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	border: 2px solid #d6aa00;
+	background: #fff;
+	box-sizing: border-box;
+}
+
+.aipvg-step.is-done .aipvg-step__mark {
+	border-color: var(--aipvg-green);
+	background: var(--aipvg-green);
+}
+
+.aipvg-step.is-done .aipvg-step__mark::after {
+	content: "";
+	position: absolute;
+	left: 5px;
+	top: 1.5px;
+	width: 5px;
+	height: 10px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.aipvg-step.is-done .aipvg-step__label {
+	color: var(--aipvg-muted);
+}
+
+/* Library toolbar */
+.aipvg-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+.aipvg-filter-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.aipvg-wrap .aipvg-filter-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 34px;
+	padding: 0 12px;
+	border-radius: 999px;
+	border: 1px solid var(--aipvg-border-strong);
+	background: var(--aipvg-card);
+	color: var(--aipvg-text);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.aipvg-wrap .aipvg-filter-tab.is-active {
+	border-color: var(--aipvg-green);
+	background: var(--aipvg-green-soft);
+	color: var(--aipvg-green);
+}
+
+.aipvg-filter-tab__count {
+	font-weight: 500;
+	opacity: .75;
+	font-variant-numeric: tabular-nums;
+}
+
+.aipvg-search {
+	display: flex;
+	gap: 8px;
+	flex: 1 1 280px;
+	max-width: 420px;
+	margin-left: auto;
+}
+
+.aipvg-search .aipvg-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.aipvg-pagination {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 22px;
+}
+
+.aipvg-wrap .aipvg-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 34px;
+	height: 34px;
+	padding: 0 8px;
+	box-sizing: border-box;
+	border-radius: var(--aipvg-r-sm);
+	border: 1px solid var(--aipvg-border-strong);
+	background: var(--aipvg-card);
+	color: var(--aipvg-text);
+	text-decoration: none;
+}
+
+.aipvg-wrap .aipvg-pagination .page-numbers.current {
+	border-color: var(--aipvg-green);
+	background: var(--aipvg-green);
+	color: #fff;
+}
+
+.aipvg-wrap .aipvg-pagination .page-numbers.dots {
+	border: 0;
+	background: none;
+}
+
+/* Style presets */
+.aipvg-style-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 8px;
+}
+
+.aipvg-wrap .aipvg-style-chip {
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 999px;
+	border: 1px solid var(--aipvg-border-strong);
+	background: var(--aipvg-card);
+	color: var(--aipvg-text);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.aipvg-wrap .aipvg-style-chip:hover {
+	border-color: var(--aipvg-green);
+	color: var(--aipvg-green);
+}
+
+.aipvg-wrap .aipvg-style-chip.is-active {
+	border-color: var(--aipvg-green);
+	background: var(--aipvg-green-soft);
+	color: var(--aipvg-green);
+}
+
+/* Bulk: add many products at once */
+
+/* Grouped checkboxes */
+.aipvg-checks {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.aipvg-wrap .aipvg-checks label {
+	display: block;
+	margin: 0;
+	font-weight: 400;
+}
+
+/* System status */
+.aipvg-status-summary {
+	display: inline-flex;
+	margin: 0 0 14px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	font-weight: 600;
+}
+
+.aipvg-status-summary--good { background: var(--aipvg-green-soft); color: var(--aipvg-green); }
+.aipvg-status-summary--warn { background: var(--aipvg-yellow-soft); color: var(--aipvg-yellow-ink); }
+
+.aipvg-status-list {
+	list-style: none;
+	margin: 0 0 20px;
+	padding: 0;
+}
+
+.aipvg-status-row {
+	display: grid;
+	grid-template-columns: minmax(150px, 220px) 1fr;
+	gap: 2px 14px;
+	margin: 0;
+	padding: 9px 0 9px 22px;
+	position: relative;
+	border-top: 1px solid var(--aipvg-border);
+}
+
+.aipvg-status-row::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 15px;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--aipvg-green-2);
+}
+
+.aipvg-status-row--warn::before {
+	background: var(--aipvg-yellow);
+	box-shadow: 0 0 0 1px #b58f00;
+}
+
+.aipvg-status-row__label {
+	font-weight: 600;
+}
+
+.aipvg-status-row__help {
+	grid-column: 2;
+	color: var(--aipvg-yellow-ink);
+	font-size: 12px;
+}
+
+/* Upsell strip (Free) */
+.aipvg-upsell-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	margin-top: 18px;
+	border-color: rgba(214, 170, 0, .45);
+	background: var(--aipvg-yellow-soft);
+}
+
+.aipvg-upsell-strip p {
+	margin: 3px 0 0;
+	color: var(--aipvg-muted);
+}
+
+@media (max-width: 782px) {
+	/* WordPress narrows its content gutter on phones, so the full-bleed margins shrink too. */
+	.aipvg-wrap {
+		margin: 0 0 0 -10px;
+		padding: 16px 12px 48px;
+	}
+
+	.aipvg-page-header {
+		grid-template-columns: 48px 1fr;
+		padding: 18px 18px 24px;
+	}
+
+	.aipvg-page-header__icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+	}
+
+	.aipvg-page-header__cta {
+		grid-column: 1 / -1;
+	}
+
+	.aipvg-search {
+		max-width: none;
+		margin-left: 0;
+	}
+
+	.aipvg-status-row {
+		grid-template-columns: 1fr;
+	}
+
+	.aipvg-status-row__help {
+		grid-column: 1;
+	}
+}
+
+/* ==========================================================================
+   17. Free edition — upgrade paths
+   ========================================================================== */
+
+.aipvg-wrap .aipvg-button--upgrade {
+	background: linear-gradient(135deg, #ffe27a, var(--aipvg-yellow));
+	color: #4b3a00;
+	border: 1px solid #e0b400;
+	box-shadow: 0 6px 18px -8px rgba(160, 120, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.aipvg-wrap .aipvg-button--upgrade:hover {
+	background: linear-gradient(135deg, #ffd84f, #f5c200);
+	color: #4b3a00;
+	box-shadow: 0 10px 24px -8px rgba(160, 120, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.aipvg-upgrade-grid {
+	display: grid;
+	grid-template-columns: 1.55fr 1fr;
+	gap: 18px;
+	align-items: start;
+}
+
+@media (max-width: 1100px) {
+	.aipvg-upgrade-grid { grid-template-columns: 1fr; }
+}
+
+.aipvg-upgrade-features h2 {
+	margin: 0 0 14px;
+	padding: 0;
+	font-size: 13px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .07em;
+	color: var(--aipvg-muted);
+}
+
+.aipvg-upgrade-features ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 11px;
+}
+
+.aipvg-upgrade-features li {
+	display: flex;
+	gap: 11px;
+	align-items: flex-start;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+.aipvg-upgrade-features .dashicons {
+	flex: none;
+	color: var(--aipvg-success);
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	line-height: 18px;
+	margin-top: 2px;
+}
+
+/* The Pro column gets a warmer ground and a hairline of brand colour on top so
+   it reads as the destination, not just another card. */
+.aipvg-upgrade-cta {
+	overflow: hidden;
+	text-align: center;
+	background: linear-gradient(180deg, #f7f3ff 0%, #ffffff 65%);
+	position: sticky;
+	top: 46px;
+}
+
+.aipvg-upgrade-cta::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: linear-gradient(90deg, var(--aipvg-primary), var(--aipvg-primary-3), var(--aipvg-primary-2));
+}
+
+.aipvg-upgrade-cta h2 {
+	margin: 8px 0 8px;
+	padding: 0;
+	font-size: 20px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+}
+
+.aipvg-upgrade-cta p {
+	color: var(--aipvg-muted);
+	font-size: 13px;
+	margin: 0 0 18px;
+}
+
+/* -------------------------------------------------------------------
+   Micro videos
+   ------------------------------------------------------------------- */
+
+.aipvg-wrap .aipvg-button[hidden],
+.aipvg-wrap .aipvg-checks label[hidden],
+.aipvg-wrap .notice[hidden] {
+	display: none;
+}
+
+.aipvg-divider {
+	margin: 22px 0;
+	border: 0;
+	border-top: 1px solid var(--aipvg-border);
+}
+
+.aipvg-mode {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.aipvg-mode__card {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px 10px;
+	align-items: center;
+	padding: 14px 16px;
+	background: #fff;
+	border: 2px solid var(--aipvg-border);
+	border-radius: 12px;
+	cursor: pointer;
+}
+
+.aipvg-mode__card:has(input:checked) {
+	border-color: var(--aipvg-green-2);
+	background: var(--aipvg-green-soft);
+}
+
+.aipvg-mode__card input {
+	margin: 0;
+}
+
+.aipvg-mode__title {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.aipvg-mode__text {
+	grid-column: 2;
+	font-size: 13px;
+	color: #50575e;
+}
+
+.aipvg-wrap[data-aipvg-mode="template"] .aipvg-ai-only,
+.aipvg-wrap[data-aipvg-mode="ai"] .aipvg-template-only {
+	display: none !important;
+}
+
+.aipvg-studio {
+	margin-top: 18px;
+}
+
+.aipvg-studio__layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 22px;
+	align-items: start;
+}
+
+@media (max-width: 1180px) {
+	.aipvg-studio__layout { grid-template-columns: 1fr; }
+	.aipvg-studio__side { position: static !important; order: -1; }
+}
+
+.aipvg-studio__side {
+	position: sticky;
+	top: 46px;
+}
+
+.aipvg-studio__preview {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-bottom: 12px;
+	background: #f0f0f1;
+	border-radius: 10px;
+}
+
+.aipvg-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+
+.aipvg-wrap .aipvg-chip {
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+	background: #f0f0f1;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.aipvg-wrap .aipvg-chip.is-active {
+	color: #fff;
+	background: var(--aipvg-green);
+}
+
+.aipvg-template-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+	gap: 12px;
+}
+
+.aipvg-wrap .aipvg-template {
+	display: block;
+	width: 100%;
+	padding: 0;
+	overflow: hidden;
+	text-align: left;
+	background: #fff;
+	border: 2px solid var(--aipvg-border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.aipvg-template[hidden] {
+	display: none !important;
+}
+
+.aipvg-wrap .aipvg-template.is-selected {
+	border-color: var(--aipvg-green-2);
+	box-shadow: 0 0 0 2px var(--aipvg-green-soft);
+}
+
+.aipvg-template canvas {
+	display: block;
+	width: 100%;
+	height: auto;
+	background: #f0f0f1;
+}
+
+.aipvg-template__name {
+	display: block;
+	padding: 7px 8px;
+	overflow: hidden;
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.aipvg-progress {
+	height: 8px;
+	margin: 10px 0;
+	overflow: hidden;
+	background: #f0f0f1;
+	border-radius: 999px;
+}
+
+.aipvg-progress__bar {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: var(--aipvg-green-2);
+	transition: width 0.15s linear;
+}
+
+.aipvg-progress[hidden] {
+	display: none;
+}
+
+.aipvg-micro-result video {
+	display: block;
+	width: 100%;
+	margin: 10px 0 6px;
+	border-radius: 10px;
+}
+
+.aipvg-micro-log {
+	max-height: 180px;
+	margin: 10px 0 0;
+	padding: 0;
+	overflow: auto;
+	font-size: 12px;
+	list-style: none;
+}
+
+.aipvg-micro-log li {
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+	padding: 3px 0;
+	border-bottom: 1px solid var(--aipvg-border);
+}
+
+.aipvg-keep-open {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #4d3b00;
+	background: #fff4c2;
+	border: 1px solid #f0d672;
+	border-radius: 10px;
+}
+
+.aipvg-keep-open .dashicons {
+	color: #b58400;
+}
+
+/* While a video is being made, the warning cannot be missed. */
+.aipvg-is-busy .aipvg-keep-open {
+	color: #fff;
+	background: #b3261e;
+	border-color: #b3261e;
+	box-shadow: 0 4px 16px rgba(179, 38, 30, 0.25);
+}
+
+.aipvg-is-busy .aipvg-keep-open .dashicons {
+	color: #fff;
+}
+
+.aipvg-micro-bar.is-busy {
+	color: #fff;
+	font-weight: 600;
+	background: #b3261e;
+	border-color: #b3261e;
+}
+
+.aipvg-micro-bar {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 9999;
+	max-width: 320px;
+	padding: 12px 14px;
+	font-size: 13px;
+	background: #fff;
+	border: 1px solid var(--aipvg-border);
+	border-radius: 10px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 782px) {
+	.aipvg-mode { grid-template-columns: 1fr; }
+	.aipvg-micro-bar { right: 12px; left: 12px; bottom: 12px; max-width: none; }
+}
+
+/* API key boxes: the saved key is never printed, so a tick box removes it. */
+.aipvg-key-clear {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: 10px;
+	font-weight: 400;
+}

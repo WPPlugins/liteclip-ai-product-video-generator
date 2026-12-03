@@ -1,0 +1,84 @@
+=== LiteClip AI Product Video Generator: earlier versions ===
+
+Versions 2.0.2 and later are listed in readme.txt. Up to version 2.0.1 the plugin was called AI Product Video Generator.
+
+= 2.0.1 =
+* Fixed: on a site that never had the Pro edition, a template video was put on the product page but did not appear in the Video Library, the dashboard counts or the Products column.
+* Fixed: when an AI video could not be copied into the Media Library, the product page was left with RunwayML's temporary link, which stops working. The video is now marked as failed with the reason.
+* Fixed: a product video could be shown by shortcode for a draft, private or password-protected product.
+* Fixed: Retry on a failed template video could send it to RunwayML as a paid AI video.
+* Security: your RunwayML API key is now stored encrypted and is no longer printed into the Settings page. Leave the box empty to keep the saved key.
+* Changed: every video is 5 seconds, so the Duration and Length boxes, which offered a single choice, are gone.
+* Changed: deleting the plugin also removes its leftover notes; your videos stay in the Media Library.
+* Tested with WooCommerce 11.2.
+
+= 2.0.0 =
+* New: variable products show the lowest price as "From …", and their option photos join the video.
+* New: a warning on the screen that makes videos says to keep the tab open, turns red while it works, and asks before you leave. Videos keep being made when you switch to another tab.
+* New: make micro videos from your product images with 10 templates. No AI, no credits, no extra software on the server.
+* New: videos stay light, and every file is checked against its size target.
+* New: videos go in your theme's Product Video section when it has one (XStore).
+* New: videos from AI services are made light too, and a Make lighter button shrinks older ones.
+* Changed: product pages download nothing until the video is on screen, and the player no longer jumps when it loads.
+* Changed: for new installs, videos play silently on a loop without controls. Your saved choices stay as they are.
+* Changed: the menu is now called Product Videos.
+* Fixed: plugin screens scrolled sideways by a few pixels.
+
+= 1.3.7 =
+* Fixed: "Below the product summary" showed nothing on page-builder product templates. It now goes above the product tabs there.
+* Fixed: with a page cache, changing the Product page or Watermark settings didn't reach logged-out visitors until the cache expired.
+
+= 1.3.5 =
+* Fixed: with a page cache such as W3 Total Cache, WP Rocket or LiteSpeed, logged-out visitors kept seeing the product page without its new video. The page's cached copy is now cleared when its video changes.
+
+= 1.3.4 =
+* Fixed: inside page-builder columns the video player could collapse to zero width and be invisible.
+* Fixed: saving another settings tab before ever saving Product page turned the search engine data off and ticked that setup step.
+
+= 1.3.3 =
+* Fixed: on page-builder product templates the video did not appear for products with no add-to-cart form, such as out-of-stock ones. With automatic placement, it now goes below the price when nothing else has printed it.
+
+= 1.3.2 =
+* Fixed: videos failed with "403 Forbidden" on shops behind Cloudflare or a firewall, because the AI provider could not download the product photo. The photo is now sent inside the request.
+
+= 1.3.1 =
+* Fixed: browsers could fill a saved site password into the first API key box, and clicking Save then stored it as that provider's key. API key boxes now tell the browser not to do this.
+
+= 1.3.0 =
+* New: the dashboard shows video coverage across your shop, a getting-started checklist, products still waiting for a video and recent videos.
+* New: Video Library filters by status, searches by product and splits into pages. Failed videos can be retried, and finished ones downloaded or copied as a shortcode.
+* New: ready-made video styles on Generate Videos, and a default style under Settings → General.
+* New: a video status column, filter and "Generate AI video" link on the WooCommerce Products screen.
+* New: Settings → Product page chooses where the video appears (automatic, below the summary, its own tab or shortcode only), adds a heading, and sets autoplay, loop and controls.
+* New: VideoObject structured data for search engines, on by default.
+* New: Settings → System status checks your setup and gives you a report for support, without API keys.
+* Changed: green and yellow in the admin screens. Green means ready or go; yellow means it needs a look.
+* Fixed: deleting a video from the library left it playing on the product page and its file in the Media Library. If the product has an older finished video, that one now takes over.
+
+= 1.2.0 =
+* Changed: the Pro feature list now mentions the AI prompt writer. No changes to Free's features.
+
+= 1.1.1 =
+* Fixed: on product pages built with Elementor, XStore and other page builders the video could stay hidden, because those templates skip the hook it used. It now also appears next to the add-to-cart form, and a [aipvg_product_video] shortcode places it anywhere (add id="123" for a specific product).
+* Fixed: the settings screen now confirms "Settings saved." after you click Save.
+* Fixed: editing the product name after picking a product no longer keeps the earlier product selected.
+
+= 1.1.0 =
+* Fixed: the RunwayML integration is rewritten for Runway's current API — video generation could not succeed before. Uses the Gen-4 Turbo model and picks the aspect ratio from the product image.
+* Fixed: product pages now play the copy saved in your Media Library instead of RunwayML's temporary link, which stopped working after a while.
+* Fixed: deleting the free edition after upgrading no longer erases the Pro edition's video library.
+* Improved: RunwayML's own error message is shown when a request fails.
+* Fixed: the dashboard's Processing count now includes videos that are being rendered, not only queued ones.
+* Fixed: a product refused for having no images can be retried straight away, instead of being blocked for five minutes as "processed too recently".
+* Fixed: the watermark setting did nothing. When turned on (it is off by default), your text now appears over the video player on product pages.
+* Fixed: stores on localhost, a private network or a non-standard port could not generate videos, because RunwayML cannot download images from them. Images are now sent inline in that case.
+* Improved: each finished job records the video length actually delivered.
+
+= 1.0.0 =
+* Initial release.
+* Unlimited 5-second AI product video generation via RunwayML Gen-3.
+* Optional text watermark (off by default).
+* WooCommerce product meta box with one-click Generate AI Video.
+* Video Library with preview, manage, and delete.
+* 7-day generation activity chart in the admin dashboard.
+* Eye-icon toggle on the API key field so you can verify what you pasted.

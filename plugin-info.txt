@@ -1,0 +1,13 @@
+Plugin Name:        LiteClip AI Product Video Generator
+Version:            2.0.4
+Slogan:             Light Product Videos From Your Images - No AI Costs
+Author:             Excess Pro Net LLC
+Author URI:         https://excesspronet.com
+Requires PHP:       8.1
+Requires WordPress: 6.4
+Tested up to WP:    7.1
+Tested up to WC:    11.3
+License:            GPLv2 or later
+Short Description:  Light micro videos from your WooCommerce product images with ready-made templates and no AI costs, attached to each product automatically. Optional AI videos through RunwayML.
+Tags:               woocommerce, product video, video slideshow, ai video, video templates
+Support URL:        https://excesspronet.com/contact-us/
